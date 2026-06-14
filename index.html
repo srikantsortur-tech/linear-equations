@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Secret Meeting Spot! 🌲🐿️🐇</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts for a playful, readable look -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+    }
+    h1, h2, h3, .playful-font {
+      font-family: 'Fredoka One', cursive;
+    }
+    /* Simple bouncing animation for target star */
+    @keyframes starBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-8px) scale(1.1); }
+    }
+    .bounce-star {
+      animation: starBounce 2s infinite ease-in-out;
+      transform-origin: center;
+    }
+    /* Pulse effect for intersection point */
+    @keyframes pulseRing {
+      0% { r: 10; opacity: 1; }
+      100% { r: 28; opacity: 0; }
+    }
+    .pulse-ring {
+      animation: pulseRing 1.5s infinite cubic-bezier(0.215, 0.610, 0.355, 1);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-blue-50 to-green-50 min-h-screen flex flex-col justify-between text-slate-800">
+
+  <!-- Header -->
+  <header class="bg-white/80 backdrop-blur border-b border-green-100 shadow-sm p-4 sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="text-4xl">🌲</span>
+        <div>
+          <h1 class="text-2xl sm:text-3xl text-emerald-600 tracking-wide">The Secret Meeting Spot!</h1>
+          <p class="text-xs sm:text-sm text-slate-500 font-medium">Helping Pip & Dot meet up using the magic of paths! 🐰🐿️</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <!-- Sound Toggle -->
+        <button id="soundToggle" onclick="toggleSound()" class="p-2 rounded-full bg-slate-100 hover:bg-slate-200 transition text-xl" title="Toggle Sound">
+          🔊
+        </button>
+        <!-- Language Mode Toggle -->
+        <div class="bg-slate-100 p-1 rounded-xl flex gap-1">
+          <button id="modeKidBtn" onclick="setLabelMode('kid')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm bg-white text-emerald-600">
+            🧸 Kid Words
+          </button>
+          <button id="modeMathBtn" onclick="setLabelMode('math')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:bg-white/50">
+            📐 Math Words
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Game Layout -->
+  <main class="max-w-5xl w-full mx-auto p-4 flex-grow grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    
+    <!-- Left Column: The Interactive Chart (SVG) -->
+    <div class="lg:col-span-7 bg-white p-4 sm:p-6 rounded-3xl shadow-lg border-4 border-emerald-100 flex flex-col items-center relative">
+      
+      <!-- Top Status Banner -->
+      <div class="w-full bg-emerald-50 text-emerald-800 rounded-2xl p-3 mb-4 text-center border border-emerald-200">
+        <span id="levelGoalText" class="font-bold text-sm sm:text-base">Level 1: Help Pip and Dot meet at the Gold Star!</span>
+      </div>
+
+      <!-- Canvas/SVG Graph Wrapper -->
+      <div class="w-full aspect-square max-w-[460px] bg-slate-50 rounded-2xl border-2 border-slate-200 relative overflow-hidden p-2">
+        <svg id="graphSvg" viewBox="0 0 500 500" class="w-full h-full select-none">
+          <!-- Definitions for markers and patterns -->
+          <defs>
+            <pattern id="gridPattern" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+            </pattern>
+          </defs>
+
+          <!-- The Grid Background (shifted to accommodate padding) -->
+          <rect x="50" y="50" width="400" height="400" fill="url(#gridPattern)" />
+          
+          <!-- Outer Grid Border -->
+          <rect x="50" y="50" width="400" height="400" fill="none" stroke="#cbd5e1" stroke-width="2" />
+
+          <!-- Axis Labels -->
+          <!-- Y-Axis (Vertical) -->
+          <text x="25" y="250" fill="#64748b" font-weight="bold" font-size="14" text-anchor="middle" transform="rotate(-90 25 250)" id="yAxisLabel">
+            Height Up (Y) ⬆️
+          </text>
+          <!-- X-Axis (Horizontal) -->
+          <text x="250" y="485" fill="#64748b" font-weight="bold" font-size="14" text-anchor="middle" id="xAxisLabel">
+            Steps Forward (X) ➡️
+          </text>
+
+          <!-- Grid Numbers -->
+          <!-- Y Numbers (0 to 10) -->
+          <g font-size="12" fill="#64748b" text-anchor="end" font-weight="bold">
+            <text x="42" y="454">0</text>
+            <text x="42" y="414">1</text>
+            <text x="42" y="374">2</text>
+            <text x="42" y="334">3</text>
+            <text x="42" y="294">4</text>
+            <text x="42" y="254">5</text>
+            <text x="42" y="214">6</text>
+            <text x="42" y="174">7</text>
+            <text x="42" y="134">8</text>
+            <text x="42" y="94">9</text>
+            <text x="42" y="54">10</text>
+          </g>
+          <!-- X Numbers (0 to 10) -->
+          <g font-size="12" fill="#64748b" text-anchor="middle" font-weight="bold">
+            <text x="50" y="468">0</text>
+            <text x="90" y="468">1</text>
+            <text x="130" y="468">2</text>
+            <text x="170" y="468">3</text>
+            <text x="210" y="468">4</text>
+            <text x="250" y="468">5</text>
+            <text x="290" y="468">6</text>
+            <text x="330" y="468">7</text>
+            <text x="370" y="468">8</text>
+            <text x="410" y="468">9</text>
+            <text x="450" y="468">10</text>
+          </g>
+
+          <!-- TARGET STAR (Where they need to meet) -->
+          <g id="targetGroup" class="bounce-star opacity-100">
+            <!-- Shimmer circle -->
+            <circle cx="250" cy="250" r="18" fill="#fef08a" opacity="0.6" />
+            <!-- Gold Star -->
+            <text x="250" y="257" font-size="24" text-anchor="middle" cursor="pointer">⭐️</text>
+          </g>
+
+          <!-- PATH 1: Pip the Bunny (Green/Teal Path) -->
+          <path id="bunnyPath" d="M 50 450 L 450 450" fill="none" stroke="#0d9488" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 6" />
+          
+          <!-- PATH 2: Dot the Squirrel (Orange Path) -->
+          <path id="squirrelPath" d="M 50 450 L 450 450" fill="none" stroke="#ea580c" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 6" />
+
+          <!-- Character Markers along the paths -->
+          <!-- Pip the Bunny -->
+          <g id="bunnyMarker" transform="translate(50, 450)">
+            <circle cx="0" cy="0" r="16" fill="#ccfbf1" stroke="#0d9488" stroke-width="2" />
+            <text x="0" y="5" font-size="18" text-anchor="middle">🐰</text>
+          </g>
+          
+          <!-- Dot the Squirrel -->
+          <g id="squirrelMarker" transform="translate(50, 450)">
+            <circle cx="0" cy="0" r="16" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
+            <text x="0" y="5" font-size="18" text-anchor="middle">🐿️</text>
+          </g>
+
+          <!-- POINT OF INTERSECTION (The Meeting Spot!) -->
+          <g id="poiGroup" transform="translate(-100, -100)">
+            <circle cx="0" cy="0" r="14" fill="#f59e0b" class="pulse-ring" />
+            <circle cx="0" cy="0" r="10" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />
+            <text x="0" y="5" font-size="15" text-anchor="middle">🧁</text>
+          </g>
+        </svg>
+
+        <!-- Confetti Canvas overlay for celebrations -->
+        <canvas id="confettiCanvas" class="absolute inset-0 pointer-events-none w-full h-full"></canvas>
+      </div>
+
+      <!-- Real-time Intersection readout -->
+      <div class="mt-4 flex flex-wrap justify-center gap-3">
+        <div id="poiLabel" class="bg-amber-100 text-amber-900 border border-amber-200 px-4 py-2 rounded-2xl font-bold text-center text-sm shadow-sm transition-all">
+          No meeting spot yet! Keep adjusting!
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Interactive Sliders & Equation Builders -->
+    <div class="lg:col-span-5 flex flex-col gap-6">
+
+      <!-- Navigation Tabs: Story Mode / Sandbox Lab -->
+      <div class="bg-white p-2 rounded-2xl shadow-md border-2 border-slate-100 flex gap-1">
+        <button id="tabStory" onclick="switchTab('story')" class="flex-1 py-3 text-center rounded-xl font-bold text-sm transition-all bg-emerald-500 text-white shadow-md">
+          🎮 Story Levels
+        </button>
+        <button id="tabSandbox" onclick="switchTab('sandbox')" class="flex-1 py-3 text-center rounded-xl font-bold text-sm text-slate-500 hover:text-slate-700 transition-all">
+          🔬 Sandbox Lab
+        </button>
+      </div>
+
+      <!-- Level Selection Map (Only visible in Story Mode) -->
+      <div id="storyPanel" class="bg-white p-5 rounded-3xl shadow-lg border-2 border-slate-100 flex flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-700">Select Puzzle:</span>
+          <span id="levelCounter" class="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-1 rounded-full font-bold">1 / 5 Complete</span>
+        </div>
+        <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-2xl border border-slate-100">
+          <div class="flex gap-1.5 overflow-x-auto w-full justify-around">
+            <button id="btnLvl1" onclick="loadLevel(1)" class="w-10 h-10 rounded-xl font-bold text-sm transition-all bg-emerald-500 text-white ring-4 ring-emerald-200">1</button>
+            <button id="btnLvl2" onclick="loadLevel(2)" class="w-10 h-10 rounded-xl font-bold text-sm transition-all bg-slate-200 text-slate-600 hover:bg-slate-300">2</button>
+            <button id="btnLvl3" onclick="loadLevel(3)" class="w-10 h-10 rounded-xl font-bold text-sm transition-all bg-slate-200 text-slate-600 hover:bg-slate-300">3</button>
+            <button id="btnLvl4" onclick="loadLevel(4)" class="w-10 h-10 rounded-xl font-bold text-sm transition-all bg-slate-200 text-slate-600 hover:bg-slate-300">4</button>
+            <button id="btnLvl5" onclick="loadLevel(5)" class="w-10 h-10 rounded-xl font-bold text-sm transition-all bg-slate-200 text-slate-600 hover:bg-slate-300">5</button>
+          </div>
+        </div>
+        
+        <!-- Story Hint Bubble -->
+        <div class="bg-blue-50 border border-blue-100 p-4 rounded-2xl flex gap-3">
+          <span class="text-2xl">💡</span>
+          <p id="levelHint" class="text-sm text-blue-900 leading-relaxed">
+            Bunny is waiting at height 3. Squirrel starts at ground level (0). How steep should Squirrel's path be so they meet at 3 steps forward?
+          </p>
+        </div>
+      </div>
+
+      <!-- Controls Container -->
+      <div class="bg-white p-5 sm:p-6 rounded-3xl shadow-lg border-2 border-slate-100 flex flex-col gap-6">
+        
+        <!-- PIP THE BUNNY CONTROLS -->
+        <div class="border-b border-slate-100 pb-5">
+          <div class="flex justify-between items-center mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">🐰</span>
+              <span class="font-bold text-lg text-emerald-700" id="bunnyName">Pip's Green Path</span>
+            </div>
+            <!-- Dynamic Equation display for Bunny -->
+            <div id="bunnyFormula" class="bg-teal-50 border border-teal-100 px-3 py-1.5 rounded-xl font-mono text-xs text-teal-800 font-bold">
+              y = 1.0x + 0
+            </div>
+          </div>
+
+          <!-- Slider 1: Start Height (b) -->
+          <div class="mb-4">
+            <div class="flex justify-between text-xs font-bold text-slate-500 mb-1">
+              <span id="bunnyStartLabel">🏠 Starting Height (b)</span>
+              <span id="bunnyStartVal" class="text-teal-600 font-mono text-sm bg-teal-50 px-2 py-0.5 rounded">0.0</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="adjustSlider('bunnyStart', -0.5)" id="btn_bunnyStart_minus" class="w-10 h-10 flex items-center justify-center bg-slate-100 hover:bg-slate-200 active:scale-95 transition-all text-slate-700 font-extrabold text-xl rounded-xl">-</button>
+              <input type="range" id="bunnyStart" min="0" max="10" step="0.5" value="0" class="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-teal-600" oninput="onSliderChange()">
+              <button onclick="adjustSlider('bunnyStart', 0.5)" id="btn_bunnyStart_plus" class="w-10 h-10 flex items-center justify-center bg-slate-100 hover:bg-slate-200 active:scale-95 transition-all text-slate-700 font-extrabold text-xl rounded-xl">+</button>
+            </div>
+          </div>
+
+          <!-- Slider 2: Steepness/Hop size (m) -->
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-500 mb-1">
+              <span id="bunnySlopeLabel">📈 Steepness / Hops (m)</span>
+              <span id="bunnySlopeVal" class="text-teal-600 font-mono text-sm bg-teal-50 px-2 py-0.5 rounded">+1.0</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="adjustSlider('bunnySlope', -0.25)" id="btn_bunnySlope_minus" class="w-10 h-10 flex items-center justify-center bg-slate-100 hover:bg-slate-200 active:scale-95 transition-all text-slate-700 font-extrabold text-xl rounded-xl">-</button>
+              <input type="range" id="bunnySlope" min="-2" max="2" step="0.25" value="1" class="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-teal-600" oninput="onSliderChange()">
+              <button onclick="adjustSlider('bunnySlope', 0.25)" id="btn_bunnySlope_plus" class="w-10 h-10 flex items-center justify-center bg-slate-100 hover:bg-slate-200 active:scale-95 transition-all text-slate-700 font-extrabold text-xl rounded-xl">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DOT THE SQUIRREL CONTROLS -->
+        <div>
+          <div class="flex justify-between items-center mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">🐿️</span>
+              <span class="font-bold text-lg text-orange-600" id="squirrelName">Dot's Orange Path</span>
+            </div>
+            <!-- Dynamic Equation display for Squirrel -->
+            <div id="squirrelFormula" class="bg-orange-50 border border-orange-100 px-3 py-1.5 rounded-xl font-mono text-xs text-orange-800 font-bold">
+              y = -1.0x + 3.5
+            </div>
+          </div>
+
+          <!-- Slider 1: Start Height (b) -->
+          <div class="mb-4">
+            <div class="flex justify-between text-xs font-bold text-slate-500 mb-1">
+              <span id="squirrelStartLabel">🏠 Starting Height (b)</span>
+              <span id="squirrelStartVal" class="text-orange-600 font-mono text-sm bg-orange-50 px-2 py-0.5 rounded">3.5</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="adjustSlider('squirrelStart', -0.5)" id="btn_squirrelStart_minus" class="w-10 h-10 flex items-center justify-center bg-slate-100 hover:bg-slate-200 active:scale-95 transition-all text-slate-700 font-extrabold text-xl rounded-xl">-</button>
+              <input type="range" id="squirrelStart" min="0" max="10" step="0.5" value="3.5" class="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-orange-500" oninput="onSliderChange()">
+              <button onclick="adjustSlider('squirrelStart', 0.5)" id="btn_squirrelStart_plus" class="w-10 h-10 flex items-center justify-center bg-slate-100 hover:bg-slate-200 active:scale-95 transition-all text-slate-700 font-extrabold text-xl rounded-xl">+</button>
+            </div>
+          </div>
+
+          <!-- Slider 2: Steepness/Hop size (m) -->
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-500 mb-1">
+              <span id="squirrelSlopeLabel">📈 Steepness / Hops (m)</span>
+              <span id="squirrelSlopeVal" class="text-orange-600 font-mono text-sm bg-orange-50 px-2 py-0.5 rounded">-1.0</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="adjustSlider('squirrelSlope', -0.25)" id="btn_squirrelSlope_minus" class="w-10 h-10 flex items-center justify-center bg-slate-100 hover:bg-slate-200 active:scale-95 transition-all text-slate-700 font-extrabold text-xl rounded-xl">-</button>
+              <input type="range" id="squirrelSlope" min="-2" max="2" step="0.25" value="-1" class="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-orange-500" oninput="onSliderChange()">
+              <button onclick="adjustSlider('squirrelSlope', 0.25)" id="btn_squirrelSlope_plus" class="w-10 h-10 flex items-center justify-center bg-slate-100 hover:bg-slate-200 active:scale-95 transition-all text-slate-700 font-extrabold text-xl rounded-xl">+</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Interactive Victory Modal -->
+  <div id="victoryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+    <div class="bg-white p-8 rounded-3xl max-w-sm w-full text-center shadow-2xl border-4 border-yellow-400 relative">
+      <span class="text-6xl block mb-4">🎉🧁🎉</span>
+      <h3 class="text-2xl text-emerald-600 font-bold mb-2">Cupcake Time!</h3>
+      <p id="victoryMessage" class="text-slate-600 mb-6 font-medium leading-relaxed">
+        You helped Pip and Dot meet! They are sharing the magic cupcake.
+      </p>
+      <button onclick="closeVictoryModal()" class="w-full py-4.5 bg-yellow-400 hover:bg-yellow-500 active:scale-95 transition-all text-slate-900 font-bold rounded-2xl shadow-lg border-b-4 border-yellow-600">
+        Play Next Level! ➡️
+      </button>
+    </div>
+  </div>
+
+  <!-- Instructions on How to Deploy to GitHub -->
+  <footer class="bg-slate-900 text-slate-400 text-xs sm:text-sm p-6 mt-12 border-t border-slate-800">
+    <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="text-center md:text-left">
+        <p class="font-bold text-white mb-1">🚀 Want to publish this on GitHub?</p>
+        <p class="text-xs text-slate-400">Save this code as <code>index.html</code>, push it to a new GitHub repository, and turn on <b>GitHub Pages</b> in repository Settings!</p>
+      </div>
+      <div class="flex gap-4">
+        <span class="bg-slate-800 px-3 py-1.5 rounded text-xs text-slate-300 font-mono">No Backend Required</span>
+        <span class="bg-slate-800 px-3 py-1.5 rounded text-xs text-slate-300 font-mono">100% Client-Side</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sound, Animations, and Game State Engine -->
+  <script>
+    // Sound System using Web Audio API
+    let audioCtx = null;
+    let isSoundOn = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function toggleSound() {
+      isSoundOn = !isSoundOn;
+      const btn = document.getElementById('soundToggle');
+      if (isSoundOn) {
+        btn.innerText = '🔊';
+        btn.classList.remove('bg-slate-200');
+        btn.classList.add('bg-slate-100');
+      } else {
+        btn.innerText = '🔇';
+        btn.classList.remove('bg-slate-100');
+        btn.classList.add('bg-slate-200');
+      }
+    }
+
+    function playTone(freq, type, duration) {
+      if (!isSoundOn) return;
+      initAudio();
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.type = type;
+        osc.frequency.value = freq;
+
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        // AudioContext not allowed to start on load, wait for interaction
+      }
+    }
+
+    function playHopSound() {
+      playTone(300, 'sine', 0.1);
+      setTimeout(() => playTone(450, 'sine', 0.15), 50);
+    }
+
+    function playSuccessSound() {
+      // Major chord arpeggio
+      const notes = [261.63, 329.63, 392.00, 523.25];
+      notes.forEach((freq, idx) => {
+        setTimeout(() => playTone(freq, 'triangle', 0.4), idx * 100);
+      });
+    }
+
+    // App Game States
+    let currentTab = 'story'; // 'story' | 'sandbox'
+    let labelMode = 'kid'; // 'kid' | 'math'
+    let currentLevel = 1;
+    let maxLevel = 5;
+    let levelsCompleted = [false, false, false, false, false];
+
+    // The current live equations state
+    let state = {
+      bunny: { start: 0, slope: 1 },
+      squirrel: { start: 3.5, slope: -1 }
+    };
+
+    // Challenge Configuration
+    const levels = {
+      1: {
+        title: "Level 1: The First Meeting!",
+        hint: "Bunny is resting at a flat height of 3 blocks (Slope = 0). Squirrel starts at ground level (0). Set Squirrel's Hop Steepness to +1.0 so they meet exactly on the gold star!",
+        bunny: { start: 3, slope: 0, locked: true },
+        squirrel: { start: 0, slope: null, lockedStart: true },
+        target: { x: 3, y: 3 },
+        message: "Amazing job! Pip and Dot met exactly at step 3, height 3! Notice how Squirrel's line climbed straight up to find Bunny!"
+      },
+      2: {
+        title: "Level 2: Slide Down to Meet Up!",
+        hint: "Bunny's path slowly climbs up (Slope = 0.5, starting at 0). Squirrel is high up at 6 blocks! Adjust Squirrel's steepness downward to find the gold star at step 4!",
+        bunny: { start: 0, slope: 0.5, locked: true },
+        squirrel: { start: 6, slope: null, lockedStart: true },
+        target: { x: 4, y: 2 },
+        message: "You got it! A negative steepness (slope) means Dot traveled downwards to meet Pip at step 4!"
+      },
+      3: {
+        title: "Level 3: Choose the Start Height!",
+        hint: "Bunny is sprinting upwards (Slope = 2, starting at 0). Squirrel wants to keep it easy on a perfectly flat path (Slope = 0). Where should Squirrel start so they cross paths at step 2, height 4?",
+        bunny: { start: 0, slope: 2, locked: true },
+        squirrel: { start: null, slope: 0, lockedSlope: true },
+        target: { x: 2, y: 4 },
+        message: "Boom! Squirrel started exactly at height 4. Because Squirrel's slope is 0, the path stays at height 4 all the way across!"
+      },
+      4: {
+        title: "Level 4: Teamwork! (Adjust both)",
+        hint: "Both animals need to change their starting points! Bunny's slope is +1, Squirrel's is -1. Change their starting heights so they meet at the central star at step 4, height 4!",
+        bunny: { start: null, slope: 1, lockedSlope: true },
+        squirrel: { start: null, slope: -1, lockedSlope: true },
+        target: { x: 4, y: 4 },
+        message: "Terrific math skills! You configured both paths simultaneously to meet perfectly in the absolute center!"
+      },
+      5: {
+        title: "Level 5: Master Path Builders!",
+        hint: "The ultimate challenge! Adjust the start heights and slopes of both animals completely to get them to meet at step 5, height 5. Try Bunny: start = 0, slope = 1. Squirrel: start = 10, slope = -1.",
+        bunny: { start: null, slope: null },
+        squirrel: { start: null, slope: null },
+        target: { x: 5, y: 5 },
+        message: "Unbelievable! You are a master at calculating points of intersection! Keep playing in the Sandbox Lab to build any paths you want!"
+      }
+    };
+
+    // Switching views
+    function switchTab(tab) {
+      currentTab = tab;
+      const tabStory = document.getElementById('tabStory');
+      const tabSandbox = document.getElementById('tabSandbox');
+      const storyPanel = document.getElementById('storyPanel');
+      const targetGroup = document.getElementById('targetGroup');
+
+      if (tab === 'story') {
+        tabStory.className = "flex-1 py-3 text-center rounded-xl font-bold text-sm transition-all bg-emerald-500 text-white shadow-md";
+        tabSandbox.className = "flex-1 py-3 text-center rounded-xl font-bold text-sm text-slate-500 hover:text-slate-700 transition-all";
+        storyPanel.classList.remove('hidden');
+        targetGroup.style.display = "block"; // Show target star
+        loadLevel(currentLevel);
+      } else {
+        tabSandbox.className = "flex-1 py-3 text-center rounded-xl font-bold text-sm transition-all bg-emerald-500 text-white shadow-md";
+        tabStory.className = "flex-1 py-3 text-center rounded-xl font-bold text-sm text-slate-500 hover:text-slate-700 transition-all";
+        storyPanel.classList.add('hidden');
+        targetGroup.style.display = "none"; // Hide target star in sandbox
+        document.getElementById('levelGoalText').innerText = "Sandbox Lab Mode: Build and play with any paths!";
+        unlockAllControls();
+      }
+      onSliderChange();
+    }
+
+    // Toggle Labels to simplify explanation
+    function setLabelMode(mode) {
+      labelMode = mode;
+      const btnKid = document.getElementById('modeKidBtn');
+      const btnMath = document.getElementById('modeMathBtn');
+
+      if (mode === 'kid') {
+        btnKid.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm bg-white text-emerald-600";
+        btnMath.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:bg-white/50";
+        
+        // Relabel Sliders & axes dynamically
+        document.getElementById('bunnyStartLabel').innerText = "🏠 Starting Height (b)";
+        document.getElementById('bunnySlopeLabel').innerText = "📈 Steepness / Hop Size (m)";
+        document.getElementById('squirrelStartLabel').innerText = "🏠 Starting Height (b)";
+        document.getElementById('squirrelSlopeLabel').innerText = "📈 Steepness / Hop Size (m)";
+        document.getElementById('xAxisLabel').textContent = "Steps Forward (X) ➡️";
+        document.getElementById('yAxisLabel').textContent = "Height Up (Y) ⬆️";
+      } else {
+        btnMath.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all shadow-sm bg-white text-emerald-600";
+        btnKid.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:bg-white/50";
+        
+        // Math Labels
+        document.getElementById('bunnyStartLabel').innerText = "Y-Intercept (b)";
+        document.getElementById('bunnySlopeLabel').innerText = "Slope (m)";
+        document.getElementById('squirrelStartLabel').innerText = "Y-Intercept (b)";
+        document.getElementById('squirrelSlopeLabel').innerText = "Slope (m)";
+        document.getElementById('xAxisLabel').textContent = "Independent Variable (X Axis)";
+        document.getElementById('yAxisLabel').textContent = "Dependent Variable (Y Axis)";
+      }
+      updateFormulas();
+    }
+
+    // Lock/Unlock controls for puzzle design
+    function configureControlsForLevel(cfg) {
+      // Bunny Start
+      setControlState('bunnyStart', cfg.bunny.start, cfg.bunny.locked);
+      // Bunny Slope
+      setControlState('bunnySlope', cfg.bunny.slope, cfg.bunny.locked);
+      // Squirrel Start
+      setControlState('squirrelStart', cfg.squirrel.start, cfg.squirrel.locked || cfg.squirrel.lockedStart);
+      // Squirrel Slope
+      setControlState('squirrelSlope', cfg.squirrel.slope, cfg.squirrel.locked || cfg.squirrel.lockedSlope);
+    }
+
+    function unlockAllControls() {
+      setControlState('bunnyStart', null, false);
+      setControlState('bunnySlope', null, false);
+      setControlState('squirrelStart', null, false);
+      setControlState('squirrelSlope', null, false);
+    }
+
+    function setControlState(id, val, isLocked) {
+      const slider = document.getElementById(id);
+      const minusBtn = document.getElementById(`btn_${id}_minus`);
+      const plusBtn = document.getElementById(`btn_${id}_plus`);
+
+      if (val !== null && val !== undefined) {
+        slider.value = val;
+      }
+
+      if (isLocked) {
+        slider.disabled = true;
+        slider.classList.add('opacity-40', 'cursor-not-allowed');
+        minusBtn.disabled = true;
+        minusBtn.classList.add('opacity-40', 'cursor-not-allowed');
+        plusBtn.disabled = true;
+        plusBtn.classList.add('opacity-40', 'cursor-not-allowed');
+      } else {
+        slider.disabled = false;
+        slider.classList.remove('opacity-40', 'cursor-not-allowed');
+        minusBtn.disabled = false;
+        minusBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+        plusBtn.disabled = false;
+        plusBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+      }
+    }
+
+    // Level Management
+    function loadLevel(lvl) {
+      currentLevel = lvl;
+      
+      // Update puzzle indicator buttons
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.getElementById(`btnLvl${i}`);
+        if (i === lvl) {
+          btn.className = "w-10 h-10 rounded-xl font-bold text-sm transition-all bg-emerald-500 text-white ring-4 ring-emerald-200";
+        } else if (levelsCompleted[i - 1]) {
+          btn.className = "w-10 h-10 rounded-xl font-bold text-sm transition-all bg-emerald-100 text-emerald-800 border-2 border-emerald-300 hover:bg-emerald-200";
+        } else {
+          btn.className = "w-10 h-10 rounded-xl font-bold text-sm transition-all bg-slate-200 text-slate-600 hover:bg-slate-300";
+        }
+      }
+
+      const cfg = levels[lvl];
+      document.getElementById('levelGoalText').innerText = cfg.title;
+      document.getElementById('levelHint').innerText = cfg.hint;
+
+      // Position the target star
+      const targetX = 50 + cfg.target.x * 40;
+      const targetY = 450 - cfg.target.y * 40;
+      const targetGroup = document.getElementById('targetGroup');
+      targetGroup.setAttribute('transform', `translate(${targetX - 250}, ${targetY - 250})`);
+
+      configureControlsForLevel(cfg);
+      onSliderChange();
+    }
+
+    // Adjusting input values from buttons or slider dragging
+    function adjustSlider(id, amt) {
+      const slider = document.getElementById(id);
+      if (slider.disabled) return;
+      
+      let newVal = parseFloat(slider.value) + amt;
+      newVal = Math.max(parseFloat(slider.min), Math.min(parseFloat(slider.max), newVal));
+      slider.value = newVal;
+      
+      playHopSound();
+      onSliderChange();
+    }
+
+    function onSliderChange() {
+      // Gather raw state
+      state.bunny.start = parseFloat(document.getElementById('bunnyStart').value);
+      state.bunny.slope = parseFloat(document.getElementById('bunnySlope').value);
+      state.squirrel.start = parseFloat(document.getElementById('squirrelStart').value);
+      state.squirrel.slope = parseFloat(document.getElementById('squirrelSlope').value);
+
+      // Render update
+      updateFormulas();
+      renderPaths();
+      calculateIntersection();
+    }
+
+    // Dynamic math renderer depending on toggle selection
+    function updateFormulas() {
+      // Bunny formulas
+      const bStart = state.bunny.start;
+      const bSlope = state.bunny.slope;
+      document.getElementById('bunnyStartVal').innerText = bStart.toFixed(1);
+      document.getElementById('bunnySlopeVal').innerText = (bSlope >= 0 ? '+' : '') + bSlope.toFixed(2);
+
+      const bunnyFormulaDiv = document.getElementById('bunnyFormula');
+      if (labelMode === 'kid') {
+        bunnyFormulaDiv.innerHTML = `Height = (${bSlope.toFixed(1)} &times; Hops) + ${bStart.toFixed(1)}`;
+      } else {
+        bunnyFormulaDiv.innerHTML = `y = ${bSlope.toFixed(2)}x + ${bStart.toFixed(1)}`;
+      }
+
+      // Squirrel formulas
+      const sStart = state.squirrel.start;
+      const sSlope = state.squirrel.slope;
+      document.getElementById('squirrelStartVal').innerText = sStart.toFixed(1);
+      document.getElementById('squirrelSlopeVal').innerText = (sSlope >= 0 ? '+' : '') + sSlope.toFixed(2);
+
+      const squirrelFormulaDiv = document.getElementById('squirrelFormula');
+      if (labelMode === 'kid') {
+        squirrelFormulaDiv.innerHTML = `Height = (${sSlope.toFixed(1)} &times; Hops) + ${sStart.toFixed(1)}`;
+      } else {
+        squirrelFormulaDiv.innerHTML = `y = ${sSlope.toFixed(2)}x + ${sStart.toFixed(1)}`;
+      }
+    }
+
+    // Draw the SVG paths
+    function renderPaths() {
+      // Render Bunny Path
+      // Start (x=0, y=start) -> End (x=10, y=start + slope*10)
+      const bStart_y = state.bunny.start;
+      const bEnd_y = bStart_y + state.bunny.slope * 10;
+      
+      const bunnyD = `M 50 ${450 - bStart_y * 40} L 450 ${450 - bEnd_y * 40}`;
+      document.getElementById('bunnyPath').setAttribute('d', bunnyD);
+
+      // Render Squirrel Path
+      const sStart_y = state.squirrel.start;
+      const sEnd_y = sStart_y + state.squirrel.slope * 10;
+
+      const squirrelD = `M 50 ${450 - sStart_y * 40} L 450 ${450 - sEnd_y * 40}`;
+      document.getElementById('squirrelPath').setAttribute('d', squirrelD);
+
+      // Animate bunnies/squirrels to slide up/down on the y-axis starting points
+      document.getElementById('bunnyMarker').setAttribute('transform', `translate(50, ${450 - bStart_y * 40})`);
+      document.getElementById('squirrelMarker').setAttribute('transform', `translate(50, ${450 - sStart_y * 40})`);
+    }
+
+    // The math engine to calculate crossing spots
+    function calculateIntersection() {
+      const m1 = state.bunny.slope;
+      const b1 = state.bunny.start;
+      const m2 = state.squirrel.slope;
+      const b2 = state.squirrel.start;
+
+      const poiLabel = document.getElementById('poiLabel');
+      const poiGroup = document.getElementById('poiGroup');
+
+      // Check parallel
+      if (Math.abs(m1 - m2) < 0.001) {
+        if (Math.abs(b1 - b2) < 0.001) {
+          poiLabel.innerHTML = "🌟 Same Path! They walk together forever!";
+          poiLabel.className = "bg-emerald-100 text-emerald-900 border border-emerald-200 px-4 py-2 rounded-2xl font-bold text-center text-sm shadow-sm";
+          poiGroup.setAttribute('transform', `translate(-100, -100)`); // hide
+        } else {
+          poiLabel.innerHTML = "😮 Parallel Paths! They will never meet!";
+          poiLabel.className = "bg-rose-100 text-rose-900 border border-rose-200 px-4 py-2 rounded-2xl font-bold text-center text-sm shadow-sm";
+          poiGroup.setAttribute('transform', `translate(-100, -100)`); // hide
+        }
+        return;
+      }
+
+      // Intersection calculation: m1*x + b1 = m2*x + b2 => x(m1 - m2) = b2 - b1 => x = (b2 - b1)/(m1 - m2)
+      const x_poi = (b2 - b1) / (m1 - m2);
+      const y_poi = m1 * x_poi + b1;
+
+      // Check if within our physical board (0 to 10)
+      if (x_poi >= 0 && x_poi <= 10 && y_poi >= 0 && y_poi <= 10) {
+        // Map to SVG coordinates
+        const svg_x = 50 + x_poi * 40;
+        const svg_y = 450 - y_poi * 40;
+        poiGroup.setAttribute('transform', `translate(${svg_x}, ${svg_y})`);
+
+        if (labelMode === 'kid') {
+          poiLabel.innerHTML = `🧁 Meet up at <b>Step ${x_poi.toFixed(1)}</b>, Height <b>${y_poi.toFixed(1)}</b>!`;
+        } else {
+          poiLabel.innerHTML = `📍 Intersection point: <b>(${x_poi.toFixed(2)}, ${y_poi.toFixed(2)})</b>`;
+        }
+        poiLabel.className = "bg-amber-100 text-amber-900 border border-amber-200 px-4 py-2 rounded-2xl font-bold text-center text-sm shadow-sm";
+
+        // Check if level success condition met (within sandbox/level criteria)
+        if (currentTab === 'story') {
+          const lvlCfg = levels[currentLevel];
+          const distanceToTarget = Math.sqrt(Math.pow(x_poi - lvlCfg.target.x, 2) + Math.pow(y_poi - lvlCfg.target.y, 2));
+          
+          if (distanceToTarget < 0.05) {
+            triggerLevelComplete(lvlCfg.message);
+          }
+        }
+      } else {
+        poiLabel.innerHTML = "💨 Meeting spot is off the screen! Bring them back!";
+        poiLabel.className = "bg-indigo-100 text-indigo-900 border border-indigo-200 px-4 py-2 rounded-2xl font-bold text-center text-sm shadow-sm";
+        poiGroup.setAttribute('transform', `translate(-100, -100)`); // hide
+      }
+    }
+
+    // Confetti effect engine for completing levels
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let confetti = [];
+    let animationId = null;
+
+    function resizeConfettiCanvas() {
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+    }
+    window.addEventListener('resize', resizeConfettiCanvas);
+    resizeConfettiCanvas();
+
+    function createConfetti() {
+      confetti = [];
+      for (let i = 0; i < 80; i++) {
+        confetti.push({
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          vx: (Math.random() - 0.5) * 8,
+          vy: (Math.random() - 0.5) * 8 - 4,
+          r: Math.random() * 6 + 4,
+          color: `hsl(${Math.random() * 360}, 90%, 60%)`,
+          decay: Math.random() * 0.02 + 0.96
+        });
+      }
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let alive = false;
+      confetti.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.2; // gravity
+        p.vx *= p.decay;
+        p.vy *= p.decay;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+
+        if (p.y < canvas.height && p.x > 0 && p.x < canvas.width) {
+          alive = true;
+        }
+      });
+
+      if (alive) {
+        animationId = requestAnimationFrame(animateConfetti);
+      }
+    }
+
+    function startConfetti() {
+      cancelAnimationFrame(animationId);
+      createConfetti();
+      animateConfetti();
+    }
+
+    // Success Modals and level progression state
+    function triggerLevelComplete(msg) {
+      if (levelsCompleted[currentLevel - 1]) return; // Avoid double triggering
+      levelsCompleted[currentLevel - 1] = true;
+      
+      playSuccessSound();
+      startConfetti();
+
+      // Show Victory Modal
+      document.getElementById('victoryMessage').innerText = msg;
+      const modal = document.getElementById('victoryModal');
+      modal.classList.remove('hidden');
+
+      // Update maps
+      updateLevelSelectionCounter();
+    }
+
+    function updateLevelSelectionCounter() {
+      const completedCount = levelsCompleted.filter(x => x).length;
+      document.getElementById('levelCounter').innerText = `${completedCount} / 5 Complete`;
+    }
+
+    function closeVictoryModal() {
+      document.getElementById('victoryModal').classList.add('hidden');
+      ctx.clearRect(0, 0, canvas.width, canvas.height); // clear confetti
+
+      if (currentLevel < maxLevel) {
+        loadLevel(currentLevel + 1);
+      } else {
+        // Complete game, switch to Sandbox
+        switchTab('sandbox');
+      }
+    }
+
+    // Initialize level 1 on start
+    window.onload = function() {
+      loadLevel(1);
+    }
+  </script>
+</body>
+</html>
