@@ -32,6 +32,10 @@
     .pulse-ring {
       animation: pulseRing 1.5s infinite cubic-bezier(0.215, 0.610, 0.355, 1);
     }
+    /* Smooth animation for characters moving to intersection */
+    .marker-anim {
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
   </style>
 </head>
 <body class="bg-gradient-to-b from-blue-50 to-green-50 min-h-screen flex flex-col justify-between text-slate-800">
@@ -145,15 +149,15 @@
           <!-- PATH 2: Dot the Squirrel (Orange Path) -->
           <path id="squirrelPath" d="M 50 450 L 450 450" fill="none" stroke="#ea580c" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 6" />
 
-          <!-- Character Markers along the paths -->
+          <!-- Character Markers along the paths (Animated to intersection) -->
           <!-- Pip the Bunny -->
-          <g id="bunnyMarker" transform="translate(50, 450)">
+          <g id="bunnyMarker" transform="translate(50, 450)" class="marker-anim">
             <circle cx="0" cy="0" r="16" fill="#ccfbf1" stroke="#0d9488" stroke-width="2" />
             <text x="0" y="5" font-size="18" text-anchor="middle">🐰</text>
           </g>
           
           <!-- Dot the Squirrel -->
-          <g id="squirrelMarker" transform="translate(50, 450)">
+          <g id="squirrelMarker" transform="translate(50, 450)" class="marker-anim">
             <circle cx="0" cy="0" r="16" fill="#ffedd5" stroke="#ea580c" stroke-width="2" />
             <text x="0" y="5" font-size="18" text-anchor="middle">🐿️</text>
           </g>
@@ -298,11 +302,20 @@
             </div>
           </div>
         </div>
+      </div>
 
+      <!-- MATH CALCULATION PANEL (Dynamic seesaw logic) -->
+      <div class="bg-white p-5 sm:p-6 rounded-3xl shadow-lg border-2 border-slate-100 flex flex-col">
+        <div class="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+            <span class="text-2xl text-indigo-500">⚖️</span>
+            <h3 class="font-bold text-lg text-slate-700">Calculating the Meeting Spot</h3>
+        </div>
+        <div id="calcSteps" class="font-mono flex flex-col">
+            <!-- Injected dynamically via JavaScript -->
+        </div>
       </div>
 
     </div>
-
   </main>
 
   <!-- Interactive Victory Modal -->
@@ -510,13 +523,9 @@
 
     // Lock/Unlock controls for puzzle design
     function configureControlsForLevel(cfg) {
-      // Bunny Start
       setControlState('bunnyStart', cfg.bunny.start, cfg.bunny.locked);
-      // Bunny Slope
       setControlState('bunnySlope', cfg.bunny.slope, cfg.bunny.locked);
-      // Squirrel Start
       setControlState('squirrelStart', cfg.squirrel.start, cfg.squirrel.locked || cfg.squirrel.lockedStart);
-      // Squirrel Slope
       setControlState('squirrelSlope', cfg.squirrel.slope, cfg.squirrel.locked || cfg.squirrel.lockedSlope);
     }
 
@@ -638,29 +647,73 @@
       }
     }
 
-    // Draw the SVG paths
+    // Draw the SVG paths only (markers are handled in calculateIntersection now!)
     function renderPaths() {
-      // Render Bunny Path
-      // Start (x=0, y=start) -> End (x=10, y=start + slope*10)
       const bStart_y = state.bunny.start;
       const bEnd_y = bStart_y + state.bunny.slope * 10;
-      
       const bunnyD = `M 50 ${450 - bStart_y * 40} L 450 ${450 - bEnd_y * 40}`;
       document.getElementById('bunnyPath').setAttribute('d', bunnyD);
 
-      // Render Squirrel Path
       const sStart_y = state.squirrel.start;
       const sEnd_y = sStart_y + state.squirrel.slope * 10;
-
       const squirrelD = `M 50 ${450 - sStart_y * 40} L 450 ${450 - sEnd_y * 40}`;
       document.getElementById('squirrelPath').setAttribute('d', squirrelD);
-
-      // Animate bunnies/squirrels to slide up/down on the y-axis starting points
-      document.getElementById('bunnyMarker').setAttribute('transform', `translate(50, ${450 - bStart_y * 40})`);
-      document.getElementById('squirrelMarker').setAttribute('transform', `translate(50, ${450 - sStart_y * 40})`);
     }
 
-    // The math engine to calculate crossing spots
+    // New Function to visualize the algebra from the user's paper
+    function updateCalculationSteps(m1, b1, m2, b2, x_poi, y_poi, isValid) {
+      const stepsDiv = document.getElementById('calcSteps');
+      
+      // Parallel lines handler
+      if (Math.abs(m1 - m2) < 0.001) {
+        stepsDiv.innerHTML = `
+          <div class="text-slate-500 font-sans font-medium py-4 text-center bg-slate-50 rounded-xl border border-slate-100 shadow-inner">
+            Paths are completely parallel!<br>They have the exact same steepness, so they will never cross.
+          </div>`;
+        return;
+      }
+
+      // Format decimals cleanly avoiding repeating .999 floats
+      const fmt = (n) => Number(n.toFixed(2));
+      const sign = (n) => n < 0 ? `- ${Math.abs(fmt(n))}` : `+ ${fmt(n)}`;
+      
+      const step1 = `<span class="text-teal-700 font-black">${fmt(m1)}x ${sign(b1)}</span> <span class="text-slate-400 mx-2">=</span> <span class="text-orange-700 font-black">${fmt(m2)}x ${sign(b2)}</span>`;
+      const step2 = `<span class="text-slate-700 font-black">${fmt(m1 - m2)}x</span> <span class="text-slate-400 mx-2">=</span> <span class="text-slate-700 font-black">${fmt(b2 - b1)}</span>`;
+      const step3 = `x = ${fmt(x_poi)}`;
+      const step4 = `y = ${fmt(y_poi)}`;
+
+      let calcHtml = `
+        <div class="text-[11px] font-sans text-slate-400 font-bold uppercase mb-1 tracking-wider">1. Set paths equal to find the crossing spot:</div>
+        <div class="bg-slate-50 border border-slate-100 px-3 py-3 rounded-xl text-center text-[15px] mb-4 shadow-sm flex justify-center items-center">${step1}</div>
+        
+        <div class="text-[11px] font-sans text-slate-400 font-bold uppercase mb-1 tracking-wider">2. Group X's and Numbers (Difference):</div>
+        <div class="bg-slate-50 px-4 py-2.5 rounded-xl mb-4 flex justify-between items-center border border-slate-100 shadow-sm">
+            <span class="text-slate-500 font-sans text-xs">Resulting equation:</span>
+            <span class="text-[15px]">${step2}</span>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-3 mt-1">
+          <div class="bg-amber-50 border border-amber-200 px-3 py-2.5 rounded-xl flex flex-col items-center shadow-sm relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-amber-100/50 to-transparent"></div>
+            <span class="text-[10px] font-sans text-amber-700 font-bold uppercase mb-1 relative z-10">Step (X)</span>
+            <span class="font-black text-amber-900 text-lg relative z-10">${step3}</span>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 px-3 py-2.5 rounded-xl flex flex-col items-center shadow-sm relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-blue-100/50 to-transparent"></div>
+            <span class="text-[10px] font-sans text-blue-700 font-bold uppercase mb-1 relative z-10">Height (Y)</span>
+            <span class="font-black text-blue-900 text-lg relative z-10">${step4}</span>
+          </div>
+        </div>
+      `;
+
+      if (!isValid) {
+         calcHtml += `<div class="mt-4 text-center text-xs font-sans font-bold text-rose-500 bg-rose-50 py-2 rounded-lg border border-rose-100">Notice: This calculated spot is off our screen bounds!</div>`;
+      }
+
+      stepsDiv.innerHTML = calcHtml;
+    }
+
+    // The core math engine to calculate crossing spots
     function calculateIntersection() {
       const m1 = state.bunny.slope;
       const b1 = state.bunny.start;
@@ -669,38 +722,57 @@
 
       const poiLabel = document.getElementById('poiLabel');
       const poiGroup = document.getElementById('poiGroup');
+      const bunnyMarker = document.getElementById('bunnyMarker');
+      const squirrelMarker = document.getElementById('squirrelMarker');
 
       // Check parallel
       if (Math.abs(m1 - m2) < 0.001) {
         if (Math.abs(b1 - b2) < 0.001) {
           poiLabel.innerHTML = "🌟 Same Path! They walk together forever!";
           poiLabel.className = "bg-emerald-100 text-emerald-900 border border-emerald-200 px-4 py-2 rounded-2xl font-bold text-center text-sm shadow-sm";
-          poiGroup.setAttribute('transform', `translate(-100, -100)`); // hide
         } else {
           poiLabel.innerHTML = "😮 Parallel Paths! They will never meet!";
           poiLabel.className = "bg-rose-100 text-rose-900 border border-rose-200 px-4 py-2 rounded-2xl font-bold text-center text-sm shadow-sm";
-          poiGroup.setAttribute('transform', `translate(-100, -100)`); // hide
         }
+        poiGroup.setAttribute('transform', `translate(-100, -100)`); // hide
+        
+        // Reset Characters to starting paths
+        bunnyMarker.setAttribute('transform', `translate(50, ${450 - b1 * 40})`);
+        squirrelMarker.setAttribute('transform', `translate(50, ${450 - b2 * 40})`);
+
+        updateCalculationSteps(m1, b1, m2, b2, 0, 0, false);
         return;
       }
 
-      // Intersection calculation: m1*x + b1 = m2*x + b2 => x(m1 - m2) = b2 - b1 => x = (b2 - b1)/(m1 - m2)
+      // Mathematical Intersection calculation based precisely on user notes
       const x_poi = (b2 - b1) / (m1 - m2);
       const y_poi = m1 * x_poi + b1;
+      
+      const fmtX = Number(x_poi.toFixed(2));
+      const fmtY = Number(y_poi.toFixed(2));
 
       // Check if within our physical board (0 to 10)
-      if (x_poi >= 0 && x_poi <= 10 && y_poi >= 0 && y_poi <= 10) {
+      const isValid = x_poi >= 0 && x_poi <= 10 && y_poi >= 0 && y_poi <= 10;
+
+      updateCalculationSteps(m1, b1, m2, b2, x_poi, y_poi, isValid);
+
+      if (isValid) {
         // Map to SVG coordinates
         const svg_x = 50 + x_poi * 40;
         const svg_y = 450 - y_poi * 40;
         poiGroup.setAttribute('transform', `translate(${svg_x}, ${svg_y})`);
 
         if (labelMode === 'kid') {
-          poiLabel.innerHTML = `🧁 Meet up at <b>Step ${x_poi.toFixed(1)}</b>, Height <b>${y_poi.toFixed(1)}</b>!`;
+          poiLabel.innerHTML = `🧁 Meet up at <b>Step ${fmtX}</b>, Height <b>${fmtY}</b>!`;
         } else {
-          poiLabel.innerHTML = `📍 Intersection point: <b>(${x_poi.toFixed(2)}, ${y_poi.toFixed(2)})</b>`;
+          poiLabel.innerHTML = `📍 Intersection point: <b>(${fmtX}, ${fmtY})</b>`;
         }
         poiLabel.className = "bg-amber-100 text-amber-900 border border-amber-200 px-4 py-2 rounded-2xl font-bold text-center text-sm shadow-sm";
+
+        // BUG FIX: Animate Characters directly to the intersection spot!
+        // We offset them slightly so you can see both of them sharing the cupcake.
+        bunnyMarker.setAttribute('transform', `translate(${svg_x - 12}, ${svg_y})`);
+        squirrelMarker.setAttribute('transform', `translate(${svg_x + 12}, ${svg_y})`);
 
         // Check if level success condition met (within sandbox/level criteria)
         if (currentTab === 'story') {
@@ -715,6 +787,10 @@
         poiLabel.innerHTML = "💨 Meeting spot is off the screen! Bring them back!";
         poiLabel.className = "bg-indigo-100 text-indigo-900 border border-indigo-200 px-4 py-2 rounded-2xl font-bold text-center text-sm shadow-sm";
         poiGroup.setAttribute('transform', `translate(-100, -100)`); // hide
+        
+        // Reset Characters to starting paths if intersection is lost off-screen
+        bunnyMarker.setAttribute('transform', `translate(50, ${450 - b1 * 40})`);
+        squirrelMarker.setAttribute('transform', `translate(50, ${450 - b2 * 40})`);
       }
     }
 
